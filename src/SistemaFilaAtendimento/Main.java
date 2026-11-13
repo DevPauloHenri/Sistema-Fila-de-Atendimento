@@ -1,0 +1,79 @@
+package SistemaFilaAtendimento;
+
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        Fila fila = new Fila();
+        int opcao;
+        do {
+            System.out.println("\n===== SISTEMA DE FILA DE ATENDIMENTO =====");
+            System.out.println("1 - Adicionar cliente");
+            System.out.println("2 - Remover cliente");
+            System.out.println("3 - Buscar cliente por senha");
+            System.out.println("4 - Listar todos os clientes");
+            System.out.println("5 - Contar clientes");
+            System.out.println("6 - Consultar posição de um cliente");
+            System.out.println("0 - Sair");
+            opcao = lerInt(scanner, "Escolha uma opção: ");
+
+            switch (opcao) {
+                case 1:
+                    System.out.print("Nome do cliente: ");
+                    String nome = scanner.nextLine().trim();
+                    if (nome.isEmpty()) {
+                        System.out.println("O nome não pode ficar vazio!");
+                        break;
+                    }
+                    int senha = lerInt(scanner, "Senha: ");
+                    if (fila.buscarPorSenha(senha) != null) {
+                        System.out.println("Já existe um cliente com essa senha!");
+                    } else {
+                        fila.adicionar(new Cliente(nome, senha));
+                    }
+                    break;
+                case 2:
+                    fila.remover();
+                    break;
+                case 3:
+                    int senhaBusca = lerInt(scanner, "Senha a buscar: ");
+                    Cliente encontrado = fila.buscarPorSenha(senhaBusca);
+                    System.out.println();
+                    if (encontrado != null) {
+                        System.out.println("Cliente encontrado: " + encontrado.getNome());
+                        System.out.println("Senha: " + encontrado.getSenha());
+                    } else {
+                        System.out.println("Cliente não encontrado!");
+                    }
+                    break;
+                case 4:
+                    fila.listar();
+                    break;
+                case 5:
+                    System.out.println("Total na fila: " + fila.contar());
+                    break;
+                case 6:
+                    int senhaPos = lerInt(scanner, "Senha do cliente: ");
+                    fila.consultarPosicao(senhaPos);
+                    break;
+                case 0:
+                    System.out.println("Encerrando...");
+                    break;
+                default:
+                    System.out.println("Opção inválida!");
+            }
+        } while (opcao != 0);
+        scanner.close();
+    }
+    private static int lerInt(Scanner scanner, String mensagem) {
+        while (true) {
+            System.out.print(mensagem);
+            try {
+                return Integer.parseInt(scanner.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Digite um número válido!");
+            }
+        }
+    }
+}
