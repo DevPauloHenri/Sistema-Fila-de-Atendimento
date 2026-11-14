@@ -2,25 +2,41 @@
 package SistemaFilaAtendimento;
 
 public class Fila {
-    private Cliente[] clientes = new Cliente[5];
+    private final Cliente[] clientes = new Cliente[5];
     private int inicio = 0;
     private int fim = 0;
     private int quantidade = 0;
+
     public void adicionar(Cliente cliente) {
+        if (cliente == null) {
+            System.out.println("Erro: cliente inválido!");
+            return;
+        }
+        if (cliente.getNome() == null || cliente.getNome().trim().isEmpty()) {
+            System.out.println("Erro: o nome não pode ficar vazio!");
+            return;
+        }
+        if (cliente.getSenha() <= 0) {
+            System.out.println("Erro: a senha deve ser maior que zero!");
+            return;
+        }
+        if (buscarPorSenha(cliente.getSenha()) != null) {
+            System.out.println("Erro: essa senha já está cadastrada!");
+            return;
+        }
         if (quantidade == clientes.length) {
-            System.out.println("\nFila cheia!");
+            System.out.println("Erro: fila cheia!");
             return;
         }
         clientes[fim] = cliente;
         fim = (fim + 1) % clientes.length;
         quantidade++;
-        System.out.println();
-        System.out.println("Cliente adicionado: " + cliente.getNome());
+        System.out.println("\nCliente adicionado: " + cliente.getNome());
         System.out.println("Senha: " + cliente.getSenha());
     }
     public void remover() {
         if (quantidade == 0) {
-            System.out.println("Fila vazia!");
+            System.out.println("Erro: fila vazia!");
             return;
         }
         Cliente atendido = clientes[inicio];
@@ -33,7 +49,7 @@ public class Fila {
     public void listar() {
         System.out.println();
         if (quantidade == 0) {
-            System.out.println("Fila vazia!");
+            System.out.println("Não existem clientes na fila!");
             return;
         }
         for (int i = 0; i < quantidade; i++) {
@@ -50,10 +66,12 @@ public class Fila {
         return quantidade;
     }
     public Cliente buscarPorSenha(int senha) {
+        if (senha <= 0) {
+            return null;
+        }
         for (int i = 0; i < quantidade; i++) {
             int posicao = (inicio + i) % clientes.length;
             Cliente atual = clientes[posicao];
-
             if (atual.getSenha() == senha) {
                 return atual;
             }
@@ -61,8 +79,12 @@ public class Fila {
         return null;
     }
     public void consultarPosicao(int senha) {
+        if (senha <= 0) {
+            System.out.println("Erro: informe uma senha válida!");
+            return;
+        }
         if (quantidade == 0) {
-            System.out.println("Fila vazia!");
+            System.out.println("Não existem clientes na fila!");
             return;
         }
         for (int i = 0; i < quantidade; i++) {
@@ -84,11 +106,13 @@ public class Fila {
                 } else {
                     int posProximo = (inicio + i + 1) % clientes.length;
                     Cliente proximo = clientes[posProximo];
-                    System.out.println("Atrás: " + proximo.getNome() + " (senha " + proximo.getSenha() + ")");
+                    System.out.println("Atrás: " + proximo.getNome()
+                            + " (senha " + proximo.getSenha() + ")");
                 }
                 return;
             }
         }
-        System.out.println("Cliente com senha " + senha + " não encontrado na fila!");
+        System.out.println("Cliente com senha " + senha
+                + " não encontrado na fila!");
     }
 }
