@@ -12,6 +12,8 @@ O objetivo é gerenciar clientes e seus atendimentos, permitindo cadastrar, cons
 - MySQL 8
 - JDBC
 - Maven
+- MySQL Connector/J 8.2.0
+- dotenv-java 3.2.0
 - IntelliJ IDEA
 
 ## Funcionalidades
@@ -38,45 +40,12 @@ A tabela `atendimentos` possui uma chave estrangeira que referencia a tabela `cl
 
 ### Como configurar o banco de dados
 
-1. Instale e inicie o MySQL Server.
+1. Instale e inicie o MySQL Server 8.
 2. Abra o MySQL Workbench.
 3. Execute o script disponível no arquivo `banco.sql`.
-4. Configure a variável de ambiente `DB_PASSWORD` no Windows com a senha do usuário MySQL utilizado na conexão.
-5. Reinicie o IntelliJ IDEA para reconhecer a variável.
+4. Na pasta principal do projeto, crie um arquivo chamado `.env`.
+5. Utilize o arquivo `.env.example` como modelo.
+6. Informe a senha do usuário MySQL utilizado na conexão:
 
-**Importante:** a senha não deve ser inserida diretamente no código-fonte ou publicada no GitHub.
-
-## Como executar
-
-1. Instale o JDK 21 ou superior e o MySQL 8.
-2. Clone este repositório.
-3. Abra a pasta do projeto no IntelliJ IDEA.
-4. Aguarde o Maven carregar as dependências.
-5. Certifique-se de que o MySQL está em execução e que o banco foi criado.
-6. Configure a variável de ambiente `DB_PASSWORD`.
-7. Execute a classe `Main.java`.
-
-## Organização do projeto
-
-- **Cliente.java:** representa os dados do cliente.
-- **ClienteDAO.java:** realiza as operações de acesso e manipulação dos dados no banco.
-- **Conexao.java:** estabelece a conexão com o MySQL.
-- **Main.java:** apresenta o menu e permite a interação com o usuário.
-- **banco.sql:** contém os comandos para criação das tabelas.
-
-## Informações acadêmicas
-
-- Instituição: UNIFACISA
-- Curso: Análise e Desenvolvimento de Sistemas (ADS)
-- Disciplina: Programação Orientada a Objetos
-- Projeto: Sistema de Fila de Atendimento
-
-## Integrantes do grupo
-
-| Nome completo | Matrícula |
-|---|---|
-| Carlos Matheus Dutra Ximenes | 2615050037 |
-| Eliandreson Sales da Silva | 2615050011 |
-| Flávia Larissa Miranda Amorim | 2615050070 |
-| Luiz Miguel Celestino Maciel | 2615050081 |
-| Paulo Henrique Ferreira de Sousa | 2615050033 |
+```env
+DB_PASSWORD=sua_senha_do_mysql
