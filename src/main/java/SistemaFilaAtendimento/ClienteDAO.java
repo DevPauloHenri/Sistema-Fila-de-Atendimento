@@ -35,13 +35,21 @@ public class ClienteDAO {
                         throw new SQLException("Não foi possível obter o ID do cliente.");
                     }
                 }
+            } catch (SQLException e) {
+                conexao.rollback();
+                throw e;
             }
             conexao.commit();
             System.out.println("Cliente cadastrado e colocado na fila!");
         } catch (SQLException e) {
-            System.out.println("Erro ao cadastrar cliente: " + e.getMessage());
+            if (e.getErrorCode() == 1062) {
+                System.out.println("Erro: essa senha já está cadastrada!");
+            } else {
+                System.out.println("Erro ao cadastrar cliente: " + e.getMessage());
+            }
         }
     }
+
     public List<Cliente> listarTodos() {
         List<Cliente> clientes = new ArrayList<>();
         String sql = "SELECT id, nome, senha FROM clientes";
@@ -61,6 +69,7 @@ public class ClienteDAO {
         }
         return clientes;
     }
+
     public Cliente buscarPorSenha(int senha) {
         String sql = "SELECT id, nome, senha FROM clientes WHERE senha = ?";
         try (Connection conexao = Conexao.conectar();
@@ -80,6 +89,7 @@ public class ClienteDAO {
         }
         return null;
     }
+
     public Cliente buscarPorId(int id) {
         String sql = "SELECT id, nome, senha FROM clientes WHERE id = ?";
         try (Connection conexao = Conexao.conectar();
@@ -99,6 +109,7 @@ public class ClienteDAO {
         }
         return null;
     }
+
     public Cliente atenderProximo() {
         String sqlBusca = """
             SELECT c.id, c.nome, c.senha, a.id AS atendimento_id
@@ -132,12 +143,16 @@ public class ClienteDAO {
                 }
                 conexao.commit();
                 return cliente;
+            } catch (SQLException e) {
+                conexao.rollback();
+                throw e;
             }
         } catch (SQLException e) {
             System.out.println("Erro ao atender cliente: " + e.getMessage());
             return null;
         }
     }
+
     public void excluirPorId(int id) {
         String sqlAtendimentos = "DELETE FROM atendimentos WHERE cliente_id = ?";
         String sqlCliente = "DELETE FROM clientes WHERE id = ?";
@@ -157,11 +172,15 @@ public class ClienteDAO {
                 } else {
                     System.out.println("Cliente não encontrado!");
                 }
+            } catch (SQLException e) {
+                conexao.rollback();
+                throw e;
             }
         } catch (SQLException e) {
             System.out.println("Erro ao excluir cliente: " + e.getMessage());
         }
     }
+
     public int contarAguardando() {
         String sql = "SELECT COUNT(*) FROM atendimentos WHERE status = 'AGUARDANDO'";
         try (Connection conexao = Conexao.conectar();
@@ -175,9 +194,10 @@ public class ClienteDAO {
         }
         return 0;
     }
+
     public void consultarPosicao(int senha) {
         String sql = """
-            SELECT c.id, c.nome, c.senha
+            SELECT c.nome, c.senha
             FROM clientes c
             INNER JOIN atendimentos a ON c.id = a.cliente_id
             WHERE a.status = 'AGUARDANDO'
@@ -187,38 +207,40 @@ public class ClienteDAO {
              PreparedStatement stmt = conexao.prepareStatement(sql);
              ResultSet resultado = stmt.executeQuery()) {
             int posicao = 1;
-            boolean encontrado = false;
+            Cliente anterior = null;
             while (resultado.next()) {
-                int senhaAtual = resultado.getInt("senha");
-                if (senhaAtual == senha) {
-                    System.out.println("Cliente: " + resultado.getString("nome"));
-                    System.out.println("Senha: " + senhaAtual);
+                Cliente atual = new Cliente(resultado.getString("nome"), resultado.getInt("senha"));
+                if (atual.getSenha() == senha) {
+                    System.out.println("Cliente: " + atual.getNome());
+                    System.out.println("Senha: " + atual.getSenha());
                     System.out.println("Posição na fila: " + posicao);
-                    encontrado = true;
-                    break;
+                    if (anterior == null) {
+                        System.out.println("À frente: ninguém");
+                    } else {
+                        System.out.println("À frente: " + anterior.getNome()
+                                + " (senha " + anterior.getSenha() + ")");
+                    }
+                    if (resultado.next()) {
+                        System.out.println("Atrás: " + resultado.getString("nome")
+                                + " (senha " + resultado.getInt("senha") + ")");
+                    } else {
+                        System.out.println("Atrás: ninguém");
+                    }
+                    return;
                 }
+                anterior = atual;
                 posicao++;
             }
-            if (!encontrado) {
-                System.out.println("Cliente não encontrado na fila de espera!");
-            }
+            System.out.println("Cliente não encontrado na fila de espera!");
         } catch (SQLException e) {
             System.out.println("Erro ao consultar posição: " + e.getMessage());
         }
     }
+
     public boolean filaCheia() {
-        String sql = "SELECT COUNT(*) FROM atendimentos WHERE status = 'AGUARDANDO'";
-        try (Connection conexao = Conexao.conectar();
-             PreparedStatement stmt = conexao.prepareStatement(sql);
-             ResultSet resultado = stmt.executeQuery()) {
-            if (resultado.next()) {
-                return resultado.getInt(1) >= 5;
-            }
-        } catch (SQLException e) {
-            System.out.println("Erro ao verificar fila: " + e.getMessage());
-        }
-        return true;
+        return contarAguardando() >= 5;
     }
+
     public void atualizar(Cliente cliente) {
         String sql = "UPDATE clientes SET nome = ?, senha = ? WHERE id = ?";
         try (Connection conexao = Conexao.conectar();
@@ -233,7 +255,11 @@ public class ClienteDAO {
                 System.out.println("Cliente não encontrado!");
             }
         } catch (SQLException e) {
-            System.out.println("Erro ao atualizar cliente: " + e.getMessage());
+            if (e.getErrorCode() == 1062) {
+                System.out.println("Erro: essa senha já está cadastrada!");
+            } else {
+                System.out.println("Erro ao atualizar cliente: " + e.getMessage());
+            }
         }
     }
 }

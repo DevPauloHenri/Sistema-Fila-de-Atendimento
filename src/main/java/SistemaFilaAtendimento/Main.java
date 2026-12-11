@@ -11,19 +11,19 @@ public class Main {
             return;
         }
         Scanner scanner = new Scanner(System.in);
-        Fila fila = new Fila();
         ClienteDAO clienteDAO = new ClienteDAO();
         int opcao;
         do {
             System.out.println("\n===== SISTEMA DE FILA DE ATENDIMENTO =====");
             System.out.println("1 - Adicionar cliente");
-            System.out.println("2 - Remover cliente");
+            System.out.println("2 - Atender próximo cliente");
             System.out.println("3 - Buscar cliente por senha");
             System.out.println("4 - Listar todos os clientes");
             System.out.println("5 - Contar clientes");
             System.out.println("6 - Consultar posição de um cliente");
             System.out.println("7 - Excluir cliente por ID");
             System.out.println("8 - Editar cliente por ID");
+            System.out.println("9 - Buscar cliente por ID");
             System.out.println("0 - Sair");
             opcao = lerInt(scanner, "Escolha uma opção: ");
             switch (opcao) {
@@ -97,6 +97,17 @@ public class Main {
                         }
                         Cliente atualizado = new Cliente(idEditar, novoNome, novaSenha);
                         clienteDAO.atualizar(atualizado);
+                    } else {
+                        System.out.println("Cliente não encontrado!");
+                    }
+                    break;
+                case 9:
+                    int idBusca = lerInt(scanner, "ID do cliente: ");
+                    Cliente porId = clienteDAO.buscarPorId(idBusca);
+                    if (porId != null) {
+                        System.out.println("\nID: " + porId.getId());
+                        System.out.println("Nome: " + porId.getNome());
+                        System.out.println("Senha: " + porId.getSenha());
                     } else {
                         System.out.println("Cliente não encontrado!");
                     }

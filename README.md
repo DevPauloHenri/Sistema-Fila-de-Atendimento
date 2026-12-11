@@ -8,7 +8,7 @@ O objetivo é gerenciar clientes e seus atendimentos, permitindo cadastrar, cons
 
 ## Tecnologias utilizadas
 
-- Java 25
+- Java 21 ou superior (testado com JDK 25)
 - MySQL 8
 - JDBC
 - Maven
@@ -42,13 +42,14 @@ A tabela `atendimentos` possui uma chave estrangeira que referencia a tabela `cl
 2. Abra o MySQL Workbench.
 3. Execute o script disponível no arquivo `banco.sql`.
 4. Configure a variável de ambiente `DB_PASSWORD` no Windows com a senha do usuário MySQL utilizado na conexão.
+5. Reinicie o IntelliJ IDEA para reconhecer a variável.
 
-**Importante:** a senha não deve ser inserida diretamente no código-fonte.
+**Importante:** a senha não deve ser inserida diretamente no código-fonte ou publicada no GitHub.
 
 ## Como executar
 
-1. Instale o Java 25 e o MySQL.
-2. Clone ou baixe este repositório.
+1. Instale o JDK 21 ou superior e o MySQL 8.
+2. Clone este repositório.
 3. Abra a pasta do projeto no IntelliJ IDEA.
 4. Aguarde o Maven carregar as dependências.
 5. Certifique-se de que o MySQL está em execução e que o banco foi criado.
@@ -58,7 +59,6 @@ A tabela `atendimentos` possui uma chave estrangeira que referencia a tabela `cl
 ## Organização do projeto
 
 - **Cliente.java:** representa os dados do cliente.
-- **Fila.java:** implementação da fila circular da primeira versão.
 - **ClienteDAO.java:** realiza as operações de acesso e manipulação dos dados no banco.
 - **Conexao.java:** estabelece a conexão com o MySQL.
 - **Main.java:** apresenta o menu e permite a interação com o usuário.
