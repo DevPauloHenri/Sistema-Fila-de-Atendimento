@@ -1,4 +1,3 @@
-
 # Sistema de Fila de Atendimento
 
 ## Sobre o projeto
@@ -9,8 +8,8 @@ O objetivo é gerenciar clientes e seus atendimentos, permitindo cadastrar, cons
 
 ## Tecnologias utilizadas
 
-- Java
-- MySQL
+- Java 25
+- MySQL 8
 - JDBC
 - Maven
 - IntelliJ IDEA
@@ -39,18 +38,22 @@ A tabela `atendimentos` possui uma chave estrangeira que referencia a tabela `cl
 
 ### Como configurar o banco de dados
 
-1. Instale e inicie o MySQL.
+1. Instale e inicie o MySQL Server.
 2. Abra o MySQL Workbench.
 3. Execute o script disponível no arquivo `banco.sql`.
-4. Configure as credenciais de acesso no arquivo `Conexao.java`.
+4. Configure a variável de ambiente `DB_PASSWORD` no Windows com a senha do usuário MySQL utilizado na conexão.
+
+**Importante:** a senha não deve ser inserida diretamente no código-fonte.
 
 ## Como executar
 
-1. Abra o projeto no IntelliJ IDEA.
-2. Aguarde o Maven carregar as dependências.
-3. Certifique-se de que o MySQL está em execução.
-4. Confira a configuração de conexão no arquivo `Conexao.java`.
-5. Execute a classe `Main.java`.
+1. Instale o Java 25 e o MySQL.
+2. Clone ou baixe este repositório.
+3. Abra a pasta do projeto no IntelliJ IDEA.
+4. Aguarde o Maven carregar as dependências.
+5. Certifique-se de que o MySQL está em execução e que o banco foi criado.
+6. Configure a variável de ambiente `DB_PASSWORD`.
+7. Execute a classe `Main.java`.
 
 ## Organização do projeto
 
