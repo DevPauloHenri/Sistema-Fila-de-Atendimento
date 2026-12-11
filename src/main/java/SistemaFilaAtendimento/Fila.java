@@ -1,4 +1,3 @@
-
 package SistemaFilaAtendimento;
 
 public class Fila {

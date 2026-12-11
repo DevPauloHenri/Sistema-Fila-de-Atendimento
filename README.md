@@ -3,47 +3,63 @@
 
 ## Sobre o projeto
 
-O Sistema de Fila de Atendimento foi desenvolvido como um projeto acadêmico utilizando a linguagem Java.
+O Sistema de Fila de Atendimento é um projeto acadêmico desenvolvido em Java, com integração ao banco de dados MySQL por meio de JDBC.
 
-A aplicação tem como objetivo organizar o atendimento de clientes, permitindo adicionar, remover e consultar pessoas que estão aguardando atendimento.
-
-## Como funciona
-
-O sistema utiliza uma Fila Circular implementada com um array de objetos da classe Cliente.
-
-A ordem de atendimento segue o princípio FIFO (First In, First Out), no qual o primeiro cliente que entra na fila é o primeiro a ser atendido.
-
-A fila possui capacidade para 5 clientes.
-
-## Funcionalidades
-
-- Adicionar clientes à fila.
-- Remover o primeiro cliente para atendimento.
-- Buscar clientes por meio da senha.
-- Listar os clientes que estão aguardando atendimento.
-- Consultar a quantidade de clientes na fila.
-- Consultar a posição de um cliente, mostrando quem está à sua frente e quem vem depois.
-
-## Organização do projeto
-
-O projeto está dividido em três classes principais:
-
-- **Cliente.java:** armazena o nome e a senha de cada cliente.
-- **Fila.java:** controla a entrada, a saída, a busca e a organização dos clientes.
-- **Main.java:** apresenta o menu e permite a interação com o usuário.
+O objetivo é gerenciar clientes e seus atendimentos, permitindo cadastrar, consultar, atualizar e excluir registros, além de controlar a ordem de atendimento.
 
 ## Tecnologias utilizadas
 
 - Java
-- IntelliJ IDEA
+- MySQL
+- JDBC
 - Maven
+- IntelliJ IDEA
+
+## Funcionalidades
+
+- Cadastrar clientes na fila.
+- Listar todos os clientes cadastrados.
+- Buscar clientes por senha.
+- Buscar clientes por ID.
+- Atualizar dados de clientes.
+- Excluir clientes por ID.
+- Atender o próximo cliente da fila.
+- Consultar a quantidade de clientes aguardando.
+- Consultar a posição de um cliente na fila.
+- Limitar a fila a 5 clientes aguardando atendimento.
+
+## Banco de dados
+
+O sistema utiliza duas tabelas:
+
+- **clientes:** armazena o ID, nome e senha dos clientes.
+- **atendimentos:** registra os atendimentos, a data e o status.
+
+A tabela `atendimentos` possui uma chave estrangeira que referencia a tabela `clientes`.
+
+### Como configurar o banco de dados
+
+1. Instale e inicie o MySQL.
+2. Abra o MySQL Workbench.
+3. Execute o script disponível no arquivo `banco.sql`.
+4. Configure as credenciais de acesso no arquivo `Conexao.java`.
 
 ## Como executar
 
 1. Abra o projeto no IntelliJ IDEA.
-2. Localize a classe Main.java.
-3. Execute o método main.
-4. Utilize as opções apresentadas no menu para interagir com o sistema.
+2. Aguarde o Maven carregar as dependências.
+3. Certifique-se de que o MySQL está em execução.
+4. Confira a configuração de conexão no arquivo `Conexao.java`.
+5. Execute a classe `Main.java`.
+
+## Organização do projeto
+
+- **Cliente.java:** representa os dados do cliente.
+- **Fila.java:** implementação da fila circular da primeira versão.
+- **ClienteDAO.java:** realiza as operações de acesso e manipulação dos dados no banco.
+- **Conexao.java:** estabelece a conexão com o MySQL.
+- **Main.java:** apresenta o menu e permite a interação com o usuário.
+- **banco.sql:** contém os comandos para criação das tabelas.
 
 ## Informações acadêmicas
 

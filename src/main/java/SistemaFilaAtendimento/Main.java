@@ -1,13 +1,18 @@
-
 package SistemaFilaAtendimento;
 
 import java.util.Scanner;
 
 public class Main {
-
     public static void main(String[] args) {
+        try (java.sql.Connection conexao = Conexao.conectar()) {
+            System.out.println("Conexão com MySQL realizada com sucesso!");
+        } catch (java.sql.SQLException e) {
+            System.out.println("Erro ao conectar: " + e.getMessage());
+            return;
+        }
         Scanner scanner = new Scanner(System.in);
         Fila fila = new Fila();
+        ClienteDAO clienteDAO = new ClienteDAO();
         int opcao;
         do {
             System.out.println("\n===== SISTEMA DE FILA DE ATENDIMENTO =====");
@@ -17,6 +22,8 @@ public class Main {
             System.out.println("4 - Listar todos os clientes");
             System.out.println("5 - Contar clientes");
             System.out.println("6 - Consultar posição de um cliente");
+            System.out.println("7 - Excluir cliente por ID");
+            System.out.println("8 - Editar cliente por ID");
             System.out.println("0 - Sair");
             opcao = lerInt(scanner, "Escolha uma opção: ");
             switch (opcao) {
@@ -32,10 +39,15 @@ public class Main {
                         System.out.println("Erro: a senha deve ser maior que zero!");
                         break;
                     }
-                    fila.adicionar(new Cliente(nome, senha));
+                    clienteDAO.inserir(new Cliente(nome, senha));
                     break;
                 case 2:
-                    fila.remover();
+                    Cliente atendido = clienteDAO.atenderProximo();
+
+                    if (atendido != null) {
+                        System.out.println("Cliente atendido: " + atendido.getNome());
+                        System.out.println("Senha: " + atendido.getSenha());
+                    }
                     break;
                 case 3:
                     int senhaBusca = lerInt(scanner, "Senha a buscar: ");
@@ -43,7 +55,7 @@ public class Main {
                         System.out.println("Erro: informe uma senha válida!");
                         break;
                     }
-                    Cliente encontrado = fila.buscarPorSenha(senhaBusca);
+                    Cliente encontrado = clienteDAO.buscarPorSenha(senhaBusca);
                     if (encontrado != null) {
                         System.out.println("\nCliente encontrado: " + encontrado.getNome());
                         System.out.println("Senha: " + encontrado.getSenha());
@@ -52,14 +64,42 @@ public class Main {
                     }
                     break;
                 case 4:
-                    fila.listar();
+                    for (Cliente cliente : clienteDAO.listarTodos()) {
+                        System.out.println("ID: " + cliente.getId());
+                        System.out.println("Nome: " + cliente.getNome());
+                        System.out.println("Senha: " + cliente.getSenha());
+                        System.out.println("----------------------");
+                    }
                     break;
                 case 5:
-                    System.out.println("Total na fila: " + fila.contar());
+                    System.out.println("Clientes aguardando: " + clienteDAO.contarAguardando());
                     break;
                 case 6:
                     int senhaPos = lerInt(scanner, "Senha do cliente: ");
-                    fila.consultarPosicao(senhaPos);
+                    clienteDAO.consultarPosicao(senhaPos);
+                    break;
+                case 7:
+                    int idExcluir = lerInt(scanner, "ID do cliente para excluir: ");
+                    clienteDAO.excluirPorId(idExcluir);
+                    break;
+                case 8:
+                    int idEditar = lerInt(scanner, "ID do cliente: ");
+                    Cliente clienteEditar = clienteDAO.buscarPorId(idEditar);
+                    if (clienteEditar != null) {
+                        System.out.println("Nome atual: " + clienteEditar.getNome());
+                        System.out.println("Senha atual: " + clienteEditar.getSenha());
+                        System.out.print("Novo nome: ");
+                        String novoNome = scanner.nextLine().trim();
+                        int novaSenha = lerInt(scanner, "Nova senha: ");
+                        if (novoNome.isEmpty() || novaSenha <= 0) {
+                            System.out.println("Dados inválidos!");
+                            break;
+                        }
+                        Cliente atualizado = new Cliente(idEditar, novoNome, novaSenha);
+                        clienteDAO.atualizar(atualizado);
+                    } else {
+                        System.out.println("Cliente não encontrado!");
+                    }
                     break;
                 case 0:
                     System.out.println("Encerrando...");
